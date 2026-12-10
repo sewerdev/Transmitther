@@ -59,7 +59,7 @@ This is what the English interface looks like on a MEIZU 21.
 
 **Android 8.0+ · ARM64 (`arm64-v8a`)**
 
-Download **Transmitther-1.0.apk** from [Release 1.0](https://github.com/sewerdev/Transmitther/releases/tag/v1.0) and open it on your phone. Android may ask you to allow installation from the app you used to open the file. The APK uses a debug signature.
+Download **Transmitther-1.0-file-selection.apk** from [Release 1.0](https://github.com/sewerdev/Transmitther/releases/tag/v1.0) and open it on your phone. Android may ask you to allow installation from the app you used to open the file. The APK uses a debug signature.
 
 The updated **1.0** build uses **`com.transmitther`**. The original 1.0 build used `com.transmitter`: Android treats them as separate apps. Downloads and settings are not migrated automatically. Export important files before uninstalling the old app.
 
@@ -181,7 +181,7 @@ Review dependency licenses before redistribution. ByeDPI source and notices are 
 
 **Android 8.0+ · ARM64 (`arm64-v8a`)**
 
-Скачай **Transmitther-1.0.apk** со [страницы релиза 1.0](https://github.com/sewerdev/Transmitther/releases/tag/v1.0) и открой файл на телефоне. Android может попросить разрешение на установку для браузера или файлового менеджера. APK подписан отладочным ключом.
+Скачай **Transmitther-1.0-file-selection.apk** со [страницы релиза 1.0](https://github.com/sewerdev/Transmitther/releases/tag/v1.0) и открой файл на телефоне. Android может попросить разрешение на установку для браузера или файлового менеджера. APK подписан отладочным ключом.
 
 В обновлённой сборке **1.0** идентификатор приложения — **`com.transmitther`**. Исходная сборка 1.0 использовала `com.transmitter`: Android считает их разными приложениями. Новая версия устанавливается отдельно; старые загрузки и настройки автоматически не переносятся. Перед удалением старой версии экспортируй нужные файлы.
 
