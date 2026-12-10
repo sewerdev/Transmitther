@@ -124,4 +124,5 @@
     <string name="metadata_error">Could not fetch metadata: %1$s</string>
     <string name="choose_files">Choose files to download</string>
     <string name="select_all">Select / clear all</string>
+    <string name="waiting_file_selection">Choose files to start downloading</string>
 </resources>

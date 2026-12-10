@@ -115,6 +115,9 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        savedInstanceState?.getBundle("file_selection_drafts")?.let { drafts ->
+            drafts.keySet().forEach { token -> drafts.getBooleanArray(token)?.let { selectionDrafts[token] = it } }
+        }
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         val accentChoice = prefs.getString("accent_color", "system") ?: "system"
         if (accentChoice == "system") DynamicColors.applyToActivityIfAvailable(this)
@@ -179,6 +182,9 @@ class MainActivity : Activity() {
     }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt("filter", filter)
+        val drafts = Bundle()
+        selectionDrafts.forEach { (token, checked) -> drafts.putBooleanArray(token, checked) }
+        outState.putBundle("file_selection_drafts", drafts)
         super.onSaveInstanceState(outState)
     }
     override fun onStart() { super.onStart(); handler.post(timer) }
@@ -215,6 +221,76 @@ class MainActivity : Activity() {
             button.setTextColor(if (selected) onAccentContainer else onSurface)
         }
     }
+    private data class FileChoiceRow(
+        val icon: ImageView,
+        val name: TextView,
+        val size: TextView,
+        val checkbox: com.google.android.material.checkbox.MaterialCheckBox,
+    )
+
+    private inner class FileChoiceAdapter(
+        private val files: JSONArray,
+        private val checked: BooleanArray,
+        private val onSelectionChanged: () -> Unit,
+    ) : BaseAdapter() {
+        override fun getCount() = files.length()
+        override fun getItem(position: Int): JSONObject = files.getJSONObject(position)
+        override fun getItemId(position: Int) = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val line = convertView as? LinearLayout ?: row().apply {
+                minimumHeight = dp(84)
+                setPadding(dp(10), dp(10), dp(4), dp(10))
+                val icon = ImageView(this@MainActivity).apply {
+                    setPadding(dp(10), dp(10), dp(10), dp(10))
+                    background = shape(accentContainer, 12)
+                    setColorFilter(onAccentContainer)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                addView(icon, LinearLayout.LayoutParams(dp(44), dp(44)))
+                val labels = col().apply { setPadding(dp(12), 0, dp(4), 0) }
+                val name = text("", 14f).apply {
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                }
+                val size = text("", 12f, muted).apply { setPadding(0, dp(4), 0, 0) }
+                labels.addView(name)
+                labels.addView(size)
+                addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+                val checkbox = com.google.android.material.checkbox.MaterialCheckBox(this@MainActivity)
+                addView(checkbox, LinearLayout.LayoutParams(dp(48), dp(48)))
+                tag = FileChoiceRow(icon, name, size, checkbox)
+            }
+            val views = line.tag as FileChoiceRow
+            val file = getItem(position)
+            val name = file.getString("name")
+            val extension = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+            val icon = when (extension) {
+                "mp4", "mkv", "avi", "mov", "webm", "m4v", "ts" -> R.drawable.ic_file_video
+                "mp3", "flac", "wav", "ogg", "m4a", "aac", "opus" -> R.drawable.ic_file_audio
+                "jpg", "jpeg", "png", "gif", "webp", "bmp", "heic" -> R.drawable.ic_file_image
+                "zip", "rar", "7z", "tar", "gz" -> R.drawable.ic_file_archive
+                "txt", "pdf", "epub", "doc", "docx", "srt", "ass", "nfo" -> R.drawable.ic_file_document
+                else -> R.drawable.ic_file_generic
+            }
+            views.icon.setImageResource(icon)
+            views.name.text = name
+            views.size.text = fmt(file.getLong("length"))
+            views.checkbox.contentDescription = name
+            views.checkbox.setOnCheckedChangeListener(null)
+            views.checkbox.isChecked = checked[position]
+            line.background = shape(if (checked[position]) panelHigh else Color.TRANSPARENT, 12)
+            views.checkbox.setOnCheckedChangeListener { _, selected ->
+                checked[position] = selected
+                line.background = shape(if (selected) panelHigh else Color.TRANSPARENT, 12)
+                onSelectionChanged()
+            }
+            line.setOnClickListener { views.checkbox.isChecked = !views.checkbox.isChecked }
+            return line
+        }
+    }
+
     private fun showFileSelection() {
         val requests = try { JSONArray(TransferService.fileSelections) } catch (_: Exception) { return }
         val tokens = (0 until requests.length()).map { requests.getJSONObject(it).getString("token") }.toSet()
@@ -235,16 +311,22 @@ class MainActivity : Activity() {
         val details = request.getJSONObject("details")
         val files = details.getJSONArray("files")
         val checked = selectionDrafts.getOrPut(token) { BooleanArray(files.length()) { true } }
-        val labels = (0 until files.length()).map { i ->
-            val file = files.getJSONObject(i)
-            "${file.getString("name")} (${fmt(file.getLong("length"))})"
-        }.toTypedArray()
+        val fileAdapter = FileChoiceAdapter(files, checked) {
+            fileSelectionDialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = checked.any { it }
+        }
+        val fileList = ListView(this).apply {
+            adapter = fileAdapter
+            divider = null
+            setPadding(dp(16), dp(4), dp(16), dp(4))
+            clipToPadding = false
+        }
+        val content = col().apply {
+            addView(fileList, LinearLayout.LayoutParams(-1,
+                minOf(dp(files.length().coerceAtMost(5) * 88), resources.displayMetrics.heightPixels * 45 / 100)))
+        }
         val dialog = MotionDialogBuilder(this)
             .setTitle(I18n.text(R.string.choose_files))
-            .setMultiChoiceItems(labels, checked) { _, index, selected ->
-                checked[index] = selected
-                fileSelectionDialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = checked.any { it }
-            }
+            .setView(content)
             .setPositiveButton(I18n.text(R.string.ui_download), null)
             .setNeutralButton(I18n.text(R.string.select_all), null)
             .setNegativeButton(I18n.text(R.string.ui_cancel)) { _, _ ->
@@ -272,7 +354,8 @@ class MainActivity : Activity() {
             }
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                 val select = !checked.all { it }
-                checked.indices.forEach { index -> checked[index] = select; dialog.listView.setItemChecked(index, select) }
+                checked.fill(select)
+                fileAdapter.notifyDataSetChanged()
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = checked.any { it }
             }
         }

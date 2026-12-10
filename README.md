@@ -30,7 +30,7 @@ The Android interface is Kotlin with Material 3. Underneath, Rust runs the BitTo
 | Feature | What you get |
 | :--- | :--- |
 | **Rust core** | The librqbit engine runs in a native library, controlled by Android through JNI. |
-| **Adding torrents** | Magnet links, `.torrent` files, and links opened from other apps. Automatic intake is optional. |
+| **Adding torrents** | Magnet links, `.torrent` files, and links opened from other apps. For a multi-file magnet, choose which files to download after metadata arrives. A single file starts automatically. |
 | **Transfer management** | Progress, speeds, pause and resume, list filters, and sorting. |
 | **Batch actions** | Long-press to select multiple torrents, remove them, or share magnet links. |
 | **Speed and seeding** | Download and upload limits, automatic seeding pause, and a completion sound. |
@@ -152,7 +152,7 @@ Review dependency licenses before redistribution. ByeDPI source and notices are 
 | | Что внутри |
 | :--- | :--- |
 | **Ядро на Rust** | Движок librqbit работает в нативной библиотеке; Android управляет им через JNI. |
-| **Добавление в пару касаний** | Magnet-ссылки, `.torrent` и открытие ссылок из других приложений. Автодобавление можно отключить. |
+| **Добавление в пару касаний** | Magnet-ссылки, `.torrent` и открытие ссылок из других приложений. Если в magnet-торренте несколько файлов, после получения метаданных появится выбор файлов. Единственный файл загружается сразу. |
 | **Управление передачами** | Прогресс, скорости, пауза и возобновление, фильтры и сортировка списка. |
 | **Пакетные действия** | Долгое нажатие для выбора, удаление нескольких торрентов и отправка magnet-ссылок. |
 | **Скорость и раздача** | Лимиты загрузки и отдачи, автоматическая остановка раздачи и звук завершения. |

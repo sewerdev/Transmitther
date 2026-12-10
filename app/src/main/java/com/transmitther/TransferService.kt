@@ -137,6 +137,7 @@ class TransferService : Service() {
         status = when {
             magnetPending > 0 -> I18n.text(R.string.ui_finding_peers_magnetpending, magnetPending)
             magnetError != null -> magnetError
+            fileSelections != "[]" -> I18n.text(R.string.waiting_file_selection)
             else -> I18n.text(R.string.ui_active_active_list_length_total, active, list.length())
         }
     }
@@ -216,6 +217,7 @@ class TransferService : Service() {
     }
     override fun onDestroy() {
         closing = true
+        fileSelections = "[]"
         handler.removeCallbacks(poll)
         if (lock?.isHeld == true) lock?.release()
         running = false

@@ -124,4 +124,5 @@
     <string name="metadata_error">Не удалось получить информацию: %1$s</string>
     <string name="choose_files">Какие файлы скачать?</string>
     <string name="select_all">Выбрать / снять все</string>
+    <string name="waiting_file_selection">Выберите файлы для начала загрузки</string>
 </resources>
