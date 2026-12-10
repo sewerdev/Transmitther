@@ -21,21 +21,19 @@ Magnet links, local downloads, and transfer management — right on your phone.
 
 ## English
 
-### Your transfers. Your control.
+I built **Transmitther** for my own phone. I wanted to open a magnet link, check what was downloading, and get back to whatever I was doing. The app is experimental, and future updates are unlikely. I’m sharing the APK and the source as they are.
 
-**Transmitther** is a personal project I built for my own use. It is an experimental Android BitTorrent client with a native interface and local file storage. I am sharing the source as-is; future updates are unlikely. Add magnet links and `.torrent` files, watch progress, pause transfers, and manage multiple torrents at once.
-
-The engine uses **Rust + librqbit 8.1.1**, the **Tokio** async runtime, and **JNI** to communicate with Android. The interface is written in **Kotlin** with **Material 3** components. This describes the architecture; comparative speed and battery benchmarks have not been performed.
+The Android interface is Kotlin with Material 3. Underneath, Rust runs the BitTorrent session through librqbit 8.1.1 and Tokio. The two sides talk through JNI.
 
 ## Features
 
 | Feature | What you get |
 | :--- | :--- |
 | **Rust core** | The librqbit engine runs in a native library, controlled by Android through JNI. |
-| **Quick torrent intake** | Magnet links, `.torrent` files, and links opened from other apps. Automatic intake is optional. |
+| **Adding torrents** | Magnet links, `.torrent` files, and links opened from other apps. Automatic intake is optional. |
 | **Transfer management** | Progress, speeds, pause and resume, list filters, and sorting. |
 | **Batch actions** | Long-press to select multiple torrents, remove them, or share magnet links. |
-| **Your preferences** | Download and upload limits, automatic seeding pause, and a completion sound. |
+| **Speed and seeding** | Download and upload limits, automatic seeding pause, and a completion sound. |
 | **Material 3** | A dark theme, five accent colors, and wallpaper-based system colors on Android 12+. |
 | **English and Russian** | Choose English, Russian, or the system language in Settings. |
 | **Smooth motion** | Screen and dialog transitions, button feedback, and animated progress without rebuilding cards on every statistics update. |
@@ -44,18 +42,16 @@ The engine uses **Rust + librqbit 8.1.1**, the **Tokio** async runtime, and **JN
 
 ## Screenshots
 
-Real screens captured on a connected Android phone, without personal download names.
+This is what the English interface looks like on a MEIZU 21.
 
 <table>
   <tr>
-    <td align="center"><b>Transfers · English</b></td>
-    <td align="center"><b>Settings · English</b></td>
-    <td align="center"><b>Interface · Russian</b></td>
+    <td align="center"><b>Transfers</b></td>
+    <td align="center"><b>Settings</b></td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/assets/screen-home-en.png" alt="Transmitther: English transfer screen" width="100%" /></td>
-    <td width="33%"><img src="docs/assets/screen-settings-en.png" alt="Transmitther: English settings" width="100%" /></td>
-    <td width="33%"><img src="docs/assets/screen-home-ru.png" alt="Transmitther: Russian interface" width="100%" /></td>
+    <td width="50%" align="center"><img src="docs/assets/screen-home-en.png" alt="Transfers" width="260" /></td>
+    <td width="50%" align="center"><img src="docs/assets/screen-settings-en.png" alt="Settings" width="260" /></td>
   </tr>
 </table>
 
@@ -63,7 +59,7 @@ Real screens captured on a connected Android phone, without personal download na
 
 **Android 8.0+ · ARM64 (`arm64-v8a`)**
 
-Download the APK from this repository's **Releases** and install it on your phone. If prompted, allow app installation for the browser or file manager used to open the APK.
+Download **Transmitther-1.0.apk** from [Release 1.0](https://github.com/sewerdev/Transmitther/releases/tag/v1.0) and open it on your phone. Android may ask you to allow installation from the app you used to open the file. The APK uses a debug signature.
 
 The updated **1.0** build uses **`com.transmitther`**. The original 1.0 build used `com.transmitter`: Android treats them as separate apps. Downloads and settings are not migrated automatically. Export important files before uninstalling the old app.
 
@@ -147,11 +143,9 @@ Review dependency licenses before redistribution. ByeDPI source and notices are 
 
 ## Русский
 
-### Твои загрузки. Твой контроль.
+Я сделал **Transmitther** для себя. Хотелось открыть magnet-ссылку на телефоне, глянуть, что скачивается, и вернуться к своим делам. Проект экспериментальный. Выкладываю APK и исходники как есть, обновления вряд ли будут.
 
-**Transmitther** — личный проект, который я сделал для себя. Это экспериментальный Android-клиент BitTorrent с нативным интерфейсом и локальным хранением файлов. Публикую исходники как есть; вероятность будущих обновлений низкая. Добавляй magnet-ссылки и `.torrent`, следи за прогрессом, ставь передачи на паузу и управляй несколькими торрентами сразу.
-
-В основе — **Rust + librqbit 8.1.1**, асинхронная среда **Tokio** и связь с Android через **JNI**. Интерфейс написан на **Kotlin** с компонентами **Material 3**. Это архитектура проекта; сравнительные замеры скорости и расхода батареи пока не проводились.
+Интерфейс написан на Kotlin с Material 3. За BitTorrent отвечает ядро на Rust с librqbit 8.1.1 и Tokio. Android передаёт ему команды через JNI.
 
 ### Возможности
 
@@ -161,27 +155,25 @@ Review dependency licenses before redistribution. ByeDPI source and notices are 
 | **Добавление в пару касаний** | Magnet-ссылки, `.torrent` и открытие ссылок из других приложений. Автодобавление можно отключить. |
 | **Управление передачами** | Прогресс, скорости, пауза и возобновление, фильтры и сортировка списка. |
 | **Пакетные действия** | Долгое нажатие для выбора, удаление нескольких торрентов и отправка magnet-ссылок. |
-| **Настройки под тебя** | Лимиты загрузки и отдачи, автоматическая остановка раздачи и звук завершения. |
+| **Скорость и раздача** | Лимиты загрузки и отдачи, автоматическая остановка раздачи и звук завершения. |
 | **Material 3** | Тёмная тема, пять акцентных цветов и системная палитра на Android 12+. |
 | **Русский и английский** | Выбор языка в настройках: системный, русский или английский. |
-| **Плавные движения** | Появление элементов, переходы диалогов, отклик кнопок и анимация прогресса без пересоздания карточек при каждом обновлении статистики. |
+| **Анимации** | Появление элементов, переходы диалогов, отклик кнопок и анимация прогресса без пересоздания карточек при каждом обновлении статистики. |
 | **Файлы на устройстве** | Загрузки хранятся локально. Для сохранения вне каталога приложения есть экспорт через системный диалог. |
 | **Настройки соединения** | Внешний SOCKS5-прокси и экспериментальная встроенная поддержка ByeDPI. |
 
 ### Скриншоты
 
-Реальный интерфейс на подключённом Android-телефоне. Экраны сняты без личных названий загрузок.
+Так выглядит русский интерфейс на MEIZU 21.
 
 <table>
   <tr>
-    <td align="center"><b>Передачи · English</b></td>
-    <td align="center"><b>Настройки · English</b></td>
-    <td align="center"><b>Интерфейс · Русский</b></td>
+    <td align="center"><b>Передачи</b></td>
+    <td align="center"><b>Настройки</b></td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/assets/screen-home-en.png" alt="Transmitther: English transfer screen" width="100%" /></td>
-    <td width="33%"><img src="docs/assets/screen-settings-en.png" alt="Transmitther: English settings" width="100%" /></td>
-    <td width="33%"><img src="docs/assets/screen-home-ru.png" alt="Transmitther: русский интерфейс" width="100%" /></td>
+    <td width="50%" align="center"><img src="docs/assets/screen-home-ru.png" alt="Передачи" width="260" /></td>
+    <td width="50%" align="center"><img src="docs/assets/screen-settings-ru.png" alt="Настройки" width="260" /></td>
   </tr>
 </table>
 
@@ -189,7 +181,7 @@ Review dependency licenses before redistribution. ByeDPI source and notices are 
 
 **Android 8.0+ · ARM64 (`arm64-v8a`)**
 
-Скачай APK из раздела **Releases** этого репозитория и установи на телефон. При необходимости разреши установку приложений для браузера или файлового менеджера, через который открываешь APK.
+Скачай **Transmitther-1.0.apk** со [страницы релиза 1.0](https://github.com/sewerdev/Transmitther/releases/tag/v1.0) и открой файл на телефоне. Android может попросить разрешение на установку для браузера или файлового менеджера. APK подписан отладочным ключом.
 
 В обновлённой сборке **1.0** идентификатор приложения — **`com.transmitther`**. Исходная сборка 1.0 использовала `com.transmitter`: Android считает их разными приложениями. Новая версия устанавливается отдельно; старые загрузки и настройки автоматически не переносятся. Перед удалением старой версии экспортируй нужные файлы.
 
