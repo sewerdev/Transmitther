@@ -1,0 +1,83 @@
+<resources>
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#B6C7FF</item>
+        <item name="colorOnPrimary">#1F2F50</item>
+        <item name="colorPrimaryContainer">#30446F</item>
+        <item name="colorOnPrimaryContainer">#DCE2FF</item>
+        <item name="colorSecondary">#C0C7DC</item>
+        <item name="colorOnSecondary">#293041</item>
+        <item name="colorSecondaryContainer">#41485B</item>
+        <item name="colorOnSecondaryContainer">#DCE2F9</item>
+        <item name="colorTertiary">#DDBCE0</item>
+        <item name="colorOnTertiary">#402843</item>
+        <item name="colorTertiaryContainer">#593F5C</item>
+        <item name="colorOnTertiaryContainer">#F8D8FA</item>
+        <item name="colorSurface">#101116</item>
+        <item name="colorOnSurface">#E3E2E8</item>
+        <item name="colorSurfaceVariant">#23252C</item>
+        <item name="colorOnSurfaceVariant">#BEC5D2</item>
+        <item name="colorOutline">#8A8D96</item>
+        <item name="colorOutlineVariant">#41434B</item>
+        <item name="colorError">#F2B8B5</item>
+        <item name="colorOnError">#601410</item>
+        <item name="colorErrorContainer">#8C1D18</item>
+        <item name="colorOnErrorContainer">#F9DEDC</item>
+        <item name="colorSurfaceInverse">#E3E2E8</item>
+        <item name="colorOnSurfaceInverse">#2F3036</item>
+        <item name="colorPrimaryInverse">#4C5F8A</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">?attr/colorPrimary</item>
+    </style>
+
+    <style name="AppTheme.AccentBlue" parent="AppTheme" />
+    <style name="AppTheme.AccentViolet" parent="AppTheme">
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#381E72</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondary">#CCC2DC</item>
+        <item name="colorOnSecondary">#332D41</item>
+        <item name="colorSecondaryContainer">#4A4458</item>
+        <item name="colorOnSecondaryContainer">#E8DEF8</item>
+    </style>
+    <style name="AppTheme.AccentGreen" parent="AppTheme">
+        <item name="colorPrimary">#A8D5B3</item>
+        <item name="colorOnPrimary">#12371F</item>
+        <item name="colorPrimaryContainer">#285033</item>
+        <item name="colorOnPrimaryContainer">#C4ECCC</item>
+        <item name="colorSecondary">#B9CCB9</item>
+        <item name="colorOnSecondary">#243528</item>
+        <item name="colorSecondaryContainer">#3A4B3D</item>
+        <item name="colorOnSecondaryContainer">#D5E8D5</item>
+    </style>
+    <style name="AppTheme.AccentOrange" parent="AppTheme">
+        <item name="colorPrimary">#FFB786</item>
+        <item name="colorOnPrimary">#4D2600</item>
+        <item name="colorPrimaryContainer">#6D3900</item>
+        <item name="colorOnPrimaryContainer">#FFDCBF</item>
+        <item name="colorSecondary">#E7C0A7</item>
+        <item name="colorOnSecondary">#422B1C</item>
+        <item name="colorSecondaryContainer">#5B4131</item>
+        <item name="colorOnSecondaryContainer">#FFDCC5</item>
+    </style>
+    <style name="AppTheme.AccentPink" parent="AppTheme">
+        <item name="colorPrimary">#FFB1BE</item>
+        <item name="colorOnPrimary">#5F1129</item>
+        <item name="colorPrimaryContainer">#7D2941</item>
+        <item name="colorOnPrimaryContainer">#FFD9DF</item>
+        <item name="colorSecondary">#E6BDC5</item>
+        <item name="colorOnSecondary">#432931</item>
+        <item name="colorSecondaryContainer">#5C3F47</item>
+        <item name="colorOnSecondaryContainer">#FFD9E0</item>
+    </style>
+    <style name="Transmitther.DialogMotion" parent="">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
+</resources>
+

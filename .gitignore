@@ -1,0 +1,8 @@
+.gradle/
+**/build/
+native/target/
+app/src/main/jniLibs/
+local.properties
+*.apk
+
+.kotlin/
