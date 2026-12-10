@@ -122,4 +122,6 @@
     <string name="access_error">ошибка доступа</string>
     <string name="peer_timeout">Источники не ответили за минуту. Проверьте ссылку и подключение.</string>
     <string name="metadata_error">Не удалось получить информацию: %1$s</string>
+    <string name="choose_files">Какие файлы скачать?</string>
+    <string name="select_all">Выбрать / снять все</string>
 </resources>

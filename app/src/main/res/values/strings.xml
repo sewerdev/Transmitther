@@ -122,4 +122,6 @@
     <string name="access_error">access error</string>
     <string name="peer_timeout">Peers did not respond within a minute. Check the link and connection.</string>
     <string name="metadata_error">Could not fetch metadata: %1$s</string>
+    <string name="choose_files">Choose files to download</string>
+    <string name="select_all">Select / clear all</string>
 </resources>

@@ -18,6 +18,8 @@ class TransferService : Service() {
         const val CHANNEL = "transfers"
         const val ID = 7
         @Volatile var snapshot = "[]"
+        @Volatile var fileSelections = "[]"
+        @Volatile var selectionFailed = false
         @Volatile var status = I18n.text(R.string.ui_transfers_stopped)
         @Volatile var running = false
         @Volatile var searchingPeers = false
@@ -113,6 +115,7 @@ class TransferService : Service() {
         searchingPeers = magnetPending > 0
         val magnetError = data.optString("magnet_error").takeIf { it.isNotBlank() && it != "null" }
         snapshot = list.toString()
+        fileSelections = data.optJSONArray("file_selections")?.toString() ?: "[]"
         val newlyFinished = mutableListOf<String>()
         for (i in 0 until list.length()) {
             val item = list.getJSONObject(i)
@@ -153,6 +156,7 @@ class TransferService : Service() {
         getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("resume_engine", op != "stop").apply()
         if (op == "stop") {
             closing = true
+            fileSelections = "[]"
             status = I18n.text(R.string.ui_stopping_transfers)
             handler.removeCallbacks(poll)
             worker.execute {
@@ -190,11 +194,17 @@ class TransferService : Service() {
                 ensureEngine()
                 when (op) {
                     "magnet" -> { searchingPeers = true; status = I18n.text(R.string.ui_finding_peers_116); handler.post { updateNotice() }; if (!closing && lock?.isHeld == false && getSharedPreferences("settings", MODE_PRIVATE).getBoolean("awake", true)) lock?.acquire(120_000L); check(NativeEngine.addMagnet(requireNotNull(value))) }
+                    "select_files" -> {
+                        val request = JSONObject(requireNotNull(value))
+                        check(NativeEngine.selectFiles(request.getString("token"), request.getJSONArray("indices").toString()))
+                    }
+                    "cancel_selection" -> check(NativeEngine.cancelSelection(requireNotNull(value)))
                     "file" -> { val file = File(cacheDir, requireNotNull(value)); try { check(NativeEngine.addFile(file.readBytes())) } finally { file.delete() } }
                     "pause", "resume", "forget", "delete" -> check(NativeEngine.action(id, op))
                 }
                 refresh()
             } catch (e: Throwable) {
+                if (op == "select_files" || op == "cancel_selection") selectionFailed = true
                 status = e.message ?: I18n.text(R.string.ui_service_error)
                 if (lock?.isHeld == true) lock?.release()
                 val message = I18n.message(status)

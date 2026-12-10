@@ -10,6 +10,8 @@ class NativeEngine private constructor() {
         @JvmStatic external fun runByedpiProxy(args: Array<String>): Int
         @JvmStatic external fun stopByedpiProxy(): Int
         @JvmStatic external fun addMagnet(magnet: String): String
+        @JvmStatic external fun selectFiles(token: String, indices: String): String
+        @JvmStatic external fun cancelSelection(token: String): String
         @JvmStatic external fun addFile(bytes: ByteArray): String
         @JvmStatic external fun snapshot(): String
         @JvmStatic external fun action(id: Int, op: String): String

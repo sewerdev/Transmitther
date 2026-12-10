@@ -59,6 +59,10 @@ class MainActivity : Activity() {
     private var sortMode = 0
     private val filterButtons = mutableListOf<MaterialButton>()
     private var previous = ""
+    private var fileSelectionDialog: androidx.appcompat.app.AlertDialog? = null
+    private var selectionToken: String? = null
+    private val selectionDrafts = mutableMapOf<String, BooleanArray>()
+    private val submittedSelections = mutableSetOf<String>()
     private data class TransferViews(val state: TextView, val progress: ProgressBar, val details: TextView)
     private val transferViews = mutableMapOf<Int, TransferViews>()
     private var exportFile: File? = null
@@ -179,7 +183,11 @@ class MainActivity : Activity() {
     }
     override fun onStart() { super.onStart(); handler.post(timer) }
     override fun onStop() { handler.removeCallbacks(timer); super.onStop() }
-    override fun onDestroy() { io.shutdown(); super.onDestroy() }
+    override fun onDestroy() {
+        fileSelectionDialog?.dismiss()
+        io.shutdown()
+        super.onDestroy()
+    }
     private fun magnetDialog(initial: String = "") {
         val field = TextInputLayout(this).apply { hint = I18n.text(R.string.ui_magnet_link); boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE }
         val edit = TextInputEditText(this).apply { setText(initial); inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI }
@@ -207,7 +215,72 @@ class MainActivity : Activity() {
             button.setTextColor(if (selected) onAccentContainer else onSurface)
         }
     }
+    private fun showFileSelection() {
+        val requests = try { JSONArray(TransferService.fileSelections) } catch (_: Exception) { return }
+        val tokens = (0 until requests.length()).map { requests.getJSONObject(it).getString("token") }.toSet()
+        submittedSelections.retainAll(tokens)
+        if (TransferService.selectionFailed) {
+            submittedSelections.clear()
+            TransferService.selectionFailed = false
+        }
+        selectionDrafts.keys.retainAll(tokens)
+        val current = selectionToken
+        if (current != null) {
+            if (current !in tokens) fileSelectionDialog?.dismiss()
+            return
+        }
+        val request = (0 until requests.length()).map { requests.getJSONObject(it) }
+            .firstOrNull { it.getString("token") !in submittedSelections } ?: return
+        val token = request.getString("token")
+        val details = request.getJSONObject("details")
+        val files = details.getJSONArray("files")
+        val checked = selectionDrafts.getOrPut(token) { BooleanArray(files.length()) { true } }
+        val labels = (0 until files.length()).map { i ->
+            val file = files.getJSONObject(i)
+            "${file.getString("name")} (${fmt(file.getLong("length"))})"
+        }.toTypedArray()
+        val dialog = MotionDialogBuilder(this)
+            .setTitle(I18n.text(R.string.choose_files))
+            .setMultiChoiceItems(labels, checked) { _, index, selected ->
+                checked[index] = selected
+                fileSelectionDialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = checked.any { it }
+            }
+            .setPositiveButton(I18n.text(R.string.ui_download), null)
+            .setNeutralButton(I18n.text(R.string.select_all), null)
+            .setNegativeButton(I18n.text(R.string.ui_cancel)) { _, _ ->
+                submittedSelections.add(token)
+                cmd("cancel_selection", token)
+            }
+            .create()
+        selectionToken = token
+        fileSelectionDialog = dialog
+        dialog.setCancelable(false)
+        dialog.setOnDismissListener {
+            selectionToken = null
+            fileSelectionDialog = null
+        }
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = checked.any { it }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val indices = JSONArray()
+                checked.forEachIndexed { index, selected -> if (selected) indices.put(index) }
+                if (indices.length() > 0) {
+                    submittedSelections.add(token)
+                    cmd("select_files", JSONObject().put("token", token).put("indices", indices).toString())
+                    dialog.dismiss()
+                }
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                val select = !checked.all { it }
+                checked.indices.forEach { index -> checked[index] = select; dialog.listView.setItemChecked(index, select) }
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = checked.any { it }
+            }
+        }
+        dialog.show()
+    }
+
     private fun render() {
+        showFileSelection()
         summary.text = if (TransferService.running) I18n.message(TransferService.status) else I18n.text(R.string.ui_transfers_stopped)
         start.text = if (TransferService.running) I18n.text(R.string.ui_stop_29) else I18n.text(R.string.ui_start)
         val raw = TransferService.snapshot
